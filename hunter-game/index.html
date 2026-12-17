@@ -36,9 +36,18 @@
   .touch-ui { display: none; }
   body.touch.playing .touch-ui { display: block; }
   body.touch .hud-help { display: none !important; }
-  body.touch .hud-log { bottom: 210px; width: 300px; }
-  body.touch .hud-skills { bottom: 8px; padding: 6px 8px; }
-  body.touch .slot { width: 64px; height: 64px; }
+  /* 휴대폰: 버튼끼리 겹치지 않게 자리를 다시 잡아요 */
+  body.touch .hud-log { top: 12px; bottom: auto; left: 296px; width: 320px; }
+  body.touch .hud-skills { bottom: 8px; padding: 5px 6px; gap: 4px; left: 196px; right: 156px; width: fit-content; margin: 0 auto; transform: none; }
+  body.touch .slot { width: auto; flex: 0 1 54px; min-width: 40px; height: 54px; }
+  body.touch .sep { flex: none; }
+  body.touch .slot .ic { font-size: 21px; line-height: 26px; margin-top: 3px; }
+  body.touch .slot[data-act="atk"], body.touch .slot[data-act="atk"] + .sep { display: none; }
+  body.touch .menu-btn { top: 150px; }
+  body.touch .side-btns { top: 150px; right: 118px; flex-direction: row; }
+  body.touch .t-atk { right: 24px; bottom: 24px; width: 120px; height: 120px; font-size: 36px; }
+  body.touch .t-talk { right: 40px; bottom: 160px; width: 84px; height: 84px; }
+  body.touch .joy { left: 22px; bottom: 22px; width: 150px; height: 150px; }
   .joy { position: absolute; left: 28px; bottom: 28px; width: 160px; height: 160px; border-radius: 50%; background: radial-gradient(circle, rgba(255,255,255,0.10), rgba(255,255,255,0.22)); border: 3px solid rgba(255,230,170,0.55); touch-action: none; }
   .joy-knob { position: absolute; left: 50%; top: 50%; width: 70px; height: 70px; margin: -35px 0 0 -35px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff3d0, #d9a94a); border: 3px solid #6a4a20; box-shadow: 0 4px 10px rgba(0,0,0,0.45); pointer-events: none; }
   .t-btn { position: absolute; border-radius: 50%; border: 3px solid #6a4a20; font-family: inherit; color: #3a2408; touch-action: none; display: flex; flex-direction: column; align-items: center; justify-content: center; box-shadow: 0 5px 0 #6a4a14, 0 8px 16px rgba(0,0,0,0.4); }
@@ -47,7 +56,6 @@
   .t-atk { right: 30px; bottom: 30px; width: 130px; height: 130px; font-size: 40px; background: radial-gradient(circle at 35% 30%, #fff3d0, #e2a73a); }
   .t-talk { right: 50px; bottom: 180px; width: 90px; height: 90px; font-size: 28px; background: radial-gradient(circle at 35% 30%, #e0ffe6, #4cbf6a); display: none; }
   .t-talk.show { display: flex; }
-  body.touch .menu-btn { font-size: 20px; padding: 10px 18px; }
   .box.login-box { width: 420px; display: flex; flex-direction: column; gap: 10px; }
   .login-box input { padding: 12px; border-radius: 10px; border: 2px solid #6a4c2c; background: #1b130b; color: #fff; font-family: inherit; font-size: 17px; }
   .login-box input:focus { outline: none; border-color: var(--gold); }
@@ -74,8 +82,7 @@
   #startPanel .cls-list { grid-template-columns: repeat(6, 1fr); }
   .cls.show-only { cursor: default; } .cls.show-only:hover { transform: none; border-color: #6a4c2c; }
   #shopPanel .box { width: 760px; }
-  body.touch .side-btns { top: 212px; }
-  body.touch .side-btns .menu-btn { font-size: 18px; padding: 8px 14px; }
+  body.touch .menu-btn, body.touch .side-btns .menu-btn { font-size: 16px; padding: 7px 10px; }
   .bag-top { display: flex; justify-content: space-between; align-items: center; font-size: 16px; margin-bottom: 8px; }
   .bag-top b { font-weight: normal; color: #ffd76a; } .bag-top b.full { color: #ff8a7a; }
   .bag-grid { display: grid; grid-template-columns: repeat(10, 1fr); gap: 5px; margin-bottom: 10px; }
@@ -585,7 +592,7 @@ function 필요경험치(lv) {
 
 const cv = document.getElementById("cv");
 const ctx = cv.getContext("2d");
-const W = 960, H = 600;
+let W = 960, H = 600;   // 휴대폰에서는 화면 모양에 맞게 바뀌어요 (화면맞추기)
 const T = 32;            // 타일 크기
 let MW = 44, MH = 30;    // 지금 맵 크기 (타일 수) - 맵마다 달라요
 
@@ -2098,7 +2105,7 @@ function 칠하고선(c, 채움, 선, 굵기) {
 // ---------- 바닥 (맵마다 한 번만 그려 둬요) ----------
 // 화면 확대: 캐릭터가 크게 보이게 세상을 줌만큼 키워서 그려요
 const 손가락화면 = matchMedia("(pointer: coarse)").matches || "ontouchstart" in window;
-const 줌 = 손가락화면 ? 1.6 : 1.4;
+const 줌 = 1.4;
 const 바닥화질 = 손가락화면 ? 1.5 : 2;   // 바닥을 미리 크게 그려 두는 배율 (선명하게)
 let 화질 = 1;                              // 화면 캔버스 배율 (화면맞추기에서 정해요)
 const 보기W = () => W / 줌, 보기H = () => H / 줌;
@@ -4284,15 +4291,22 @@ const 터치 = matchMedia("(pointer: coarse)").matches || "ontouchstart" in wind
 if (터치) document.body.classList.add("touch");
 // 화면 크기에 맞게 게임 전체를 키우고 줄여요
 function 화면맞추기() {
-  const 여백 = 터치 ? 0 : 24;
-  const k = Math.min((innerWidth - 여백) / 960, (innerHeight - 여백) / 600, 터치 ? 2 : 1);
+  // 휴대폰: 게임 화면을 휴대폰 모양(가로로 긴 화면)에 맞추고, 글씨·버튼·캐릭터가 크게 보이게 줄여서 그린 뒤 확대해요
+  if (터치 && innerWidth > innerHeight) {
+    H = Math.round(Math.min(600, Math.max(400, innerHeight / 0.88)));
+    W = Math.round(Math.min(1400, Math.max(760, H * innerWidth / innerHeight)));
+  } else { W = 960; H = 600; }
   const g = document.getElementById("game");
+  g.style.width = W + "px"; g.style.height = H + "px";
+  const 여백 = 터치 ? 0 : 24;
+  const k = Math.min((innerWidth - 여백) / W, (innerHeight - 여백) / H, 터치 ? 2 : 1);
   g.style.transform = "scale(" + k + ")";
   const w = document.getElementById("wrap");
-  w.style.width = 960 * k + "px"; w.style.height = 600 * k + "px";
+  w.style.width = W * k + "px"; w.style.height = H * k + "px";
   // 화면 픽셀에 맞춰 캔버스를 크게 만들어서 글씨·그림이 흐리지 않게
   const 새화질 = Math.min(2.5, Math.max(1, k * (devicePixelRatio || 1)));
-  if (Math.abs(새화질 - 화질) > 0.01) { 화질 = 새화질; cv.width = Math.round(960 * 화질); cv.height = Math.round(600 * 화질); }
+  const cw = Math.round(W * 새화질), ch = Math.round(H * 새화질);
+  if (cv.width !== cw || cv.height !== ch) { 화질 = 새화질; cv.width = cw; cv.height = ch; }
   document.getElementById("rotate").classList.toggle("show", 터치 && innerHeight > innerWidth && !세로허락);
 }
 let 세로허락 = false;
